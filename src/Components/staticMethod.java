@@ -1,6 +1,9 @@
 package Components;
 import Components.Board.Model.Square;
 import Components.Piece.Model.Piece;
+
+//Here goes all the static methods for the game
+
 public class staticMethod {
     public static boolean isValidSquare(int X, int Y, int boardWidth, int boardHeight) {
         return (X >= 0 && X < boardWidth && Y >= 0 && Y < boardHeight);
