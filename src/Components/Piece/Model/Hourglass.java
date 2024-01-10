@@ -1,14 +1,15 @@
 package Components.Piece.Model;
 import Components.Board.Model.Board;
-import java.util.ArrayList;
+import Components.Colors;
+
 import static Components.staticMethod.*;
 
 class Hourglass extends Piece {
-    public Hourglass(String color, int positionalSquare, boolean isCaptured) {
+    public Hourglass(Colors color, int positionalSquare, boolean isCaptured) {
         super("hg", color, positionalSquare, isCaptured);
     }
 
-    public Hourglass(String color, boolean isCaptured) {
+    public Hourglass(Colors color, boolean isCaptured) {
         super("hg", color, isCaptured);
     }
 
@@ -33,7 +34,7 @@ class Hourglass extends Piece {
             // Check if the new position is within the board boundaries
             if (isValidSquare(newX, newY, board.getWIDTH(), board.getHEIGHT())) {
                 int newSquareNumber = calculateSquareNumber(newX, newY, board.getWIDTH());
-                decideSqrSelection(board.getBoardMap().get(this.getPosSquare()), board.getBoardMap().get(newSquareNumber));
+                decideSqrSelection(board.getSquare(this.getPosSquare()), board.getSquare(newSquareNumber));
             }
         }
     }

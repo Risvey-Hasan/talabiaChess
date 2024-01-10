@@ -2,7 +2,7 @@ package Components.Piece.Model.Interfaces;
 import Components.Board.Model.Board;
 import Components.Colors;
 
-public interface pieceInterface{
+public interface PieceInterface {
     void setName(String pieceName);
 
     void setColor(Colors color);

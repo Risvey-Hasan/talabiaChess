@@ -1,14 +1,16 @@
 package Components.Piece.Model;
 import Components.Board.Model.Board;
+import Components.Colors;
+
 import static Components.staticMethod.*;
 
 class Time extends Piece {
 
-    public Time(String color, int positionalSquare, boolean isCaptured) {
+    public Time(Colors color, int positionalSquare, boolean isCaptured) {
         super("time", color, positionalSquare, isCaptured);
     }
 
-    public Time(String color, boolean isCaptured) {
+    public Time(Colors color, boolean isCaptured) {
         super("time", color, isCaptured);
     }
 
@@ -36,7 +38,7 @@ class Time extends Piece {
 
         while (isValidSquare(currentX, currentY, board.getWIDTH(), board.getHEIGHT())) {
             int newSquareNumber = calculateSquareNumber(currentX, currentY, board.getWIDTH());
-            decideSqrSelection(board.getBoardMap().get(this.getPosSquare()), board.getBoardMap().get(newSquareNumber));
+            decideSqrSelection(board.getSquare(this.getPosSquare()), board.getSquare(newSquareNumber));
             currentX += xDirection;
             currentY += yDirection;
         }

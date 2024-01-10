@@ -26,7 +26,7 @@ public class staticMethod {
         if(targetPiece == null){
             targetSquare.setMovable(true);
             targetSquare.setUnderAttack(false);
-        } else if (originPiece.getColor().equalsIgnoreCase(targetPiece.getColor())) {
+        } else if (originPiece.getColor() == (targetPiece.getColor())) {
             targetSquare.setMovable(false);
             targetSquare.setUnderAttack(false);
         }else{

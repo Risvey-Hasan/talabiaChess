@@ -1,48 +1,51 @@
 package Components.Piece.Model;
 import Components.Board.Model.Board;
+import Components.Colors;
+import Components.BoardDimension;
+
 import static Components.staticMethod.*;
 
 class Point extends Piece {
-    private int direction;
+    private int direction = 1;
     private boolean exploded = false;
 
-    public Point(String color, int positionalSquare, boolean isCaptured, int direction) {
+    //Normal constructor with positional square number included
+    public Point(Colors color, int positionalSquare, boolean isCaptured, int direction) {
         super("point", color, positionalSquare, isCaptured);
         this.direction = direction;
     }
 
-    public Point(String color, boolean isCaptured, int direction) {
+    //Overloaded constructor without positional square number excluded
+    public Point(Colors color, boolean isCaptured) {
         super("point", color, isCaptured);
-        this.direction = direction;
     }
 
+    //Reflect the trajectory of the piece on the board upon request
     @Override
     public void getTrajectory(Board board) {
         for (int i = 0; i < 2; i++) {
             int newSqr = this.getPosSquare() + (board.getWIDTH() * this.direction);
             if ((newSqr <= (board.getWIDTH() * board.getHEIGHT())) && (newSqr >= 0)) {
-                decideSqrSelection(board.getBoardMap().get(this.getPosSquare()), board.getBoardMap().get(this.getPosSquare()));
+                decideSqrSelection(board.getSquare(this.getPosSquare()), board.getSquare(newSqr));
             }
         }
     }
 
     @Override
-    public void setPosition(int positionalSquare, Board board) {
-        this.setPositionX(positionalSquare % board.getWIDTH());
-        this.setPositionY(positionalSquare / board.getWIDTH());
+    public void setPosition(int positionalSquare) {
+        this.setPositionX(positionalSquare % BoardDimension.WIDTH.getValue());
+        this.setPositionY(positionalSquare / BoardDimension.WIDTH.getValue());
         this.setPosSquare(positionalSquare);
-        if ((this.getPositionY() == 0) || (this.getPositionY() == board.getHEIGHT())) {
-            updateStatus(board);
+        if ((this.getPositionY() == 0) || (this.getPositionY() == BoardDimension.HEIGHT.getValue())) {
+            updateStatus();
         }
     }
 
-    void updateStatus(Board board) {
-        if ((this.direction > 0) && (this.getColor().equalsIgnoreCase("WHITE")) && (this.getPositionY() == board.getHEIGHT())) {
+    void updateStatus() {
+        if ((this.direction > 0) && (this.getColor() == Colors.COLOR1) && (this.getPositionY() == BoardDimension.HEIGHT.getValue())) {
             this.exploded = true;
-            board.removePiece(this.getPosSquare());
-        } else if ((this.direction < 0) && (this.getColor().equalsIgnoreCase("BLACK")) && (this.getPositionY() == 0)) {
+        } else if ((this.direction < 0) && (this.getColor() == Colors.COLOR2) && (this.getPositionY() == 0)) {
             this.exploded = true;
-            board.removePiece(this.getPosSquare());
         } else { //Toggle direction
             this.direction *= -1;
         }

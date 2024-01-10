@@ -1,14 +1,15 @@
 package Components.Piece.Model;
 import Components.Board.Model.Board;
-import java.util.ArrayList;
+import Components.Colors;
+
 import static Components.staticMethod.*;
 
 class Plus extends Piece {
 
-    public Plus(String color, int positionalSquare, boolean isCaptured) {
+    public Plus(Colors color, int positionalSquare, boolean isCaptured) {
         super("plus", color, positionalSquare, isCaptured);
     }
-    public Plus(String color, boolean isCaptured) {
+    public Plus(Colors color, boolean isCaptured) {
         super("plus", color, isCaptured);
     }
 
@@ -36,7 +37,7 @@ class Plus extends Piece {
                 // Check if the new position is within the board boundaries
                 if (isValidSquare(newX, newY, board.getWIDTH(), board.getHEIGHT())) {
                     int newSquareNumber = calculateSquareNumber(newX, newY, board.getWIDTH());
-                    decideSqrSelection(board.getBoardMap().get(this.getPosSquare()), board.getBoardMap().get(newSquareNumber));
+                    decideSqrSelection(board.getSquare(this.getPosSquare()), board.getSquare(newSquareNumber));
                 } else {
                     break; // Break if outside the board boundaries
                 }
