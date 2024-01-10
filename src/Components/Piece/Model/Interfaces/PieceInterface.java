@@ -1,18 +1,19 @@
 package Components.Piece.Model.Interfaces;
 import Components.Board.Model.Board;
+import Components.Colors;
 
-public interface pieceInterface {
+public interface pieceInterface{
     void setName(String pieceName);
 
-    void setColor(String color);
+    void setColor(Colors color);
 
-    void setPosition(int positionalSquare, Board board);
+    void setPosition(int positionalSquare);
 
     int getPositionX();
 
     int getPositionY();
 
-    String getColor();
+    Colors getColor();
 
     int getPosSquare();
 
