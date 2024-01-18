@@ -1,32 +1,46 @@
-package Components.Piece.Model;
-import Components.Board.Model.Board;
-import Components.Colors;
+package Components.Piece.Type;
+
+import Components.Board.Square;
 import Components.BoardDimension;
+import Components.Colors;
+import Components.Piece.Piece;
 
-import static Components.staticMethod.*;
+import java.util.Map;
 
-class Point extends Piece {
+import static Components.Piece.staticMethod.decideSqrSelection;
+
+public class Point extends Piece {
     private int direction = 1;
     private boolean exploded = false;
 
     //Normal constructor with positional square number included
-    public Point(Colors color, int positionalSquare, boolean isCaptured, int direction) {
+    public Point(Colors color, int positionalSquare, boolean isCaptured) {
         super("point", color, positionalSquare, isCaptured);
-        this.direction = direction;
+        if (color == Colors.COLOR2) {
+            this.direction = -1;
+        }
     }
 
-    //Overloaded constructor without positional square number excluded
+    //Overloaded constructor positional square number excluded
     public Point(Colors color, boolean isCaptured) {
         super("point", color, isCaptured);
+        if (color == Colors.COLOR2) {
+            this.direction = -1;
+        }
     }
 
     //Reflect the trajectory of the piece on the board upon request
     @Override
-    public void getTrajectory(Board board) {
+    public void getTrajectory(Map<Integer, Square> boardMap) {
+        int currentSqr = this.getPosSquare();
         for (int i = 0; i < 2; i++) {
-            int newSqr = this.getPosSquare() + (board.getWIDTH() * this.direction);
-            if ((newSqr <= (board.getWIDTH() * board.getHEIGHT())) && (newSqr >= 0)) {
-                decideSqrSelection(board.getSquare(this.getPosSquare()), board.getSquare(newSqr));
+            int newSqr = currentSqr + (BoardDimension.WIDTH.getValue() * this.direction);
+            if ((newSqr <= (BoardDimension.WIDTH.getValue() * BoardDimension.HEIGHT.getValue())) && (newSqr >= 0)) {
+                boolean continueSearch = decideSqrSelection(boardMap.get(this.getPosSquare()), boardMap.get(newSqr));
+                currentSqr = newSqr;
+                if (!continueSearch) {
+                    break;
+                }
             }
         }
     }
@@ -53,5 +67,10 @@ class Point extends Piece {
 
     public boolean getExplosion() {
         return this.exploded;
+    }
+
+    public String toString() {
+        return String.format("name:%s, color:%s, positionalSquare:%d, isCaptured:%b", this.getName(), this.getColor(), this.getPosSquare(),
+                this.isCaptured);
     }
 }

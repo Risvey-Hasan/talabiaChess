@@ -1,9 +1,10 @@
-package Components.Piece.Controller;
-import Components.Board.Model.Board;
+package Components.Piece;
+
+import Components.Board.Square;
 import Components.Colors;
-import Components.Piece.Model.Piece;
-import Components.Piece.Model.PieceFactory;
+
 import java.util.ArrayList;
+import java.util.Map;
 
 
 /*
@@ -13,33 +14,33 @@ Whenever a piece is captured, its position would be set to -1
 
 
 public class PieceController {
-    public static ArrayList<Piece> getWhitePieces(){
+    public static ArrayList<Piece> getWhitePieces() {
         return PieceFactory.generatePieces(Colors.COLOR1);
     }
 
-    public static ArrayList<Piece> getBlackPieces(){
+    public static ArrayList<Piece> getBlackPieces() {
         return PieceFactory.generatePieces(Colors.COLOR2);
     }
 
-    public static void move(Piece piece, int targetSquare){
+    public static void move(Piece piece, int targetSquare) {
         piece.setPosition(targetSquare);
     }
 
-    public static void capturePiece(Piece attacker, Piece victim){
-        if(victim.underAttack){
-            victim.getCaptured();
+    public static void capturePiece(Piece attacker, Piece victim) {
+        if (victim.underAttack) {
+            victim.capture();
             move(attacker, victim.getPosSquare());
             victim.setPosSquare(-1);
         }
     }
 
-    public static void switchPiece(Piece plus, Piece time){
+    public static void switchPiece(Piece plus, Piece time) {
         int currentPlusPos = plus.getPosSquare();
         move(plus, time.getPosSquare());
         move(time, currentPlusPos);
     }
 
-    public static void highlightTrajectory(Board board, Piece piece){
-        piece.getTrajectory(board);
+    public static void highlightTrajectory(Map<Integer, Square> boardMap, Piece piece) {
+        piece.getTrajectory(boardMap);
     }
 }

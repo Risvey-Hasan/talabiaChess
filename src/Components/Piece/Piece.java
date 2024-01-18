@@ -1,18 +1,23 @@
-package Components.Piece.Model;
-import Components.Colors;
-import Components.Piece.Model.Interfaces.PieceInterface;
-import Components.Board.Model.Board;
-import Components.BoardDimension;
-import static Components.staticMethod.*;
+package Components.Piece;
 
-public abstract class Piece implements PieceInterface {
+import Components.Board.Square;
+import Components.Colors;
+
+import java.io.Serializable;
+import java.util.Map;
+
+import static Components.Piece.staticMethod.calculatePosX;
+import static Components.Piece.staticMethod.calculatePosY;
+
+public abstract class Piece implements Serializable {
     private String name;
     private Colors color;
-    public boolean isCaptured = false;
+    protected boolean isCaptured = false;
     private int positionX;
     private int positionY;
     private int posSquare;
-    public boolean underAttack = false;
+    protected boolean underAttack = false;
+
     protected Piece(String name, Colors color, boolean isCaptured) {
         this.name = name;
         this.color = color;
@@ -30,20 +35,17 @@ public abstract class Piece implements PieceInterface {
         this.posSquare = posSquare;
     }
 
-    @Override
-    public void setName(String pieceName) {
+    protected void setName(String pieceName) {
         this.name = pieceName;
     }
 
-    @Override
-    public void setColor(Colors color) {
+    protected void setColor(Colors color) {
         this.color = color;
     }
 
-    @Override
-    public void setPosition(int positionalSquare) {
-        this.positionX = calculatePosX(positionalSquare, BoardDimension.WIDTH.getValue());
-        this.positionY = calculatePosY(positionalSquare, BoardDimension.WIDTH.getValue());
+    protected void setPosition(int positionalSquare) {
+        this.positionX = calculatePosX(positionalSquare);
+        this.positionY = calculatePosY(positionalSquare);
         this.posSquare = positionalSquare;
     }
 
@@ -56,27 +58,24 @@ public abstract class Piece implements PieceInterface {
         this.positionY = Y;
     }
 
-    public void setPosSquare(int square) {
+    protected void setPosSquare(int square) {
         this.posSquare = square;
     }
 
-    public void setUnderAttack(boolean status){
+    protected void setUnderAttack(boolean status) {
         this.underAttack = status;
     }
 
 
     //Object property getters
-    @Override
-    public int getPositionX() {
+    protected int getPositionX() {
         return this.positionX;
     }
 
-    @Override
-    public int getPositionY() {
+    protected int getPositionY() {
         return this.positionY;
     }
 
-    @Override
     public int getPosSquare() {
         return this.posSquare;
     }
@@ -88,16 +87,21 @@ public abstract class Piece implements PieceInterface {
     public String getName() {
         return this.name;
     }
-    public void getCaptured(){
+
+    protected void capture() {
         this.isCaptured = true;
     }
 
-    //Reflect the trajectory including under attack pieces on the board upon request
-    @Override
-    public abstract void getTrajectory(Board board);
+    public boolean getIsCaptured() {
+        return this.isCaptured;
+    }
 
-    public String toString(){
-        return String.format("name:%s, color:%s, positionalSquare:%d", this.name, this.color, this.posSquare);
+    //Reflect the trajectory including under attack pieces on the board upon request
+    protected abstract void getTrajectory(Map<Integer, Square> boardMap);
+
+    public String toString() {
+        return String.format("name:%s, color:%s, positionalSquare:%d, isCaptured:%b", this.name, this.color, this.posSquare
+        ,this.isCaptured);
     }
 
 }

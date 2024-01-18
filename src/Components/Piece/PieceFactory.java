@@ -1,13 +1,14 @@
-package Components.Piece.Model;
-import Components.Colors;
+package Components.Piece;
 import Components.BoardDimension;
+import Components.Colors;
+import Components.Piece.Type.*;
 import java.util.ArrayList;
 
 
 public class PieceFactory {
 
     //Generate and return new pieces
-    public static ArrayList<Piece> generatePieces(Colors color){
+    public static ArrayList<Piece> generatePieces(Colors color) {
         ArrayList<Piece> pieces = new ArrayList<>();
 
         //Double pieces
@@ -24,7 +25,7 @@ public class PieceFactory {
         pieces.add(new Plus(color, false));
 
         //Point pieces
-        for(int i = 0; i < BoardDimension.WIDTH.getValue(); i++){
+        for (int i = 0; i < BoardDimension.WIDTH.getValue(); i++) {
             pieces.add(new Point(color, false));
         }
         return pieces;

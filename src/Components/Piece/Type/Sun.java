@@ -1,10 +1,14 @@
-package Components.Piece.Model;
-import Components.Board.Model.Board;
+package Components.Piece.Type;
+
+import Components.Board.Square;
 import Components.Colors;
+import Components.Piece.Piece;
 
-import static Components.staticMethod.*;
+import java.util.Map;
 
-class Sun extends Piece {
+import static Components.Piece.staticMethod.*;
+
+public class Sun extends Piece {
 
     public Sun(Colors color, int positionalSquare, boolean isCaptured) {
         super("sun", color, positionalSquare, isCaptured);
@@ -15,7 +19,7 @@ class Sun extends Piece {
     }
 
     @Override
-    public void getTrajectory(Board board) {
+    public void getTrajectory(Map<Integer, Square> boardMap) {
 
         int currentX = this.getPositionX();
         int currentY = this.getPositionY();
@@ -23,8 +27,8 @@ class Sun extends Piece {
         // King can move one square in any direction
         int[][] kingMoves = {
                 {-1, -1}, {-1, 0}, {-1, 1},
-                {0, -1},{0, 1},
-                {1, -1}, {1, 0},  {1, 1}
+                {0, -1}, {0, 1},
+                {1, -1}, {1, 0}, {1, 1}
         };
 
         for (int[] move : kingMoves) {
@@ -32,9 +36,12 @@ class Sun extends Piece {
             int newY = currentY + move[1];
 
             // Check if the new position is within the board boundaries
-            if (isValidSquare(newX, newY, board.getWIDTH(), board.getHEIGHT())) {
-                int newSquareNumber = calculateSquareNumber(newX, newY, board.getWIDTH());
-                decideSqrSelection(board.getSquare(this.getPosSquare()), board.getSquare(newSquareNumber));
+            if (isValidSquare(newX, newY)) {
+                int newSquareNumber = calculateSquareNumber(newX, newY);
+                boolean continueSearch = decideSqrSelection(boardMap.get(this.getPosSquare()), boardMap.get(newSquareNumber));
+                if (!continueSearch) {
+                    break;
+                }
             }
         }
     }

@@ -1,58 +1,73 @@
-package Components.Board.Controller;
+package Components.Board;
 
-import Components.Board.Model.Board;
-import Components.Board.Model.Square;
 import Components.Colors;
-import Components.Piece.Controller.PieceController;
-import Components.Piece.Model.Piece;
+import Components.Piece.Piece;
+import Components.Piece.PieceController;
 
 import java.util.ArrayList;
 import java.util.Map;
 
-/*
-Board controller will move a piece from one square to another
-Piece controller will change the positional square number for the piece
-So the Board controller needs to call the piece controller to complete the movement of a piece.
-*/
-
 public class BoardController {
+
+    static Board board;
+
+    public BoardController() {
+        board = null;
+    }
+
     //Generate a new board without placing any pieces on it
-    public static Board generateNewBoard() {
-        return new Board();
+    public void generateNewBoard() {
+        board = new Board();
+    }
+    public void generateNewBoard(ArrayList<Piece> pieces){
+        board = new Board(pieces);
+    }
+
+    public Board getBoard() {
+        return board;
     }
 
     //Generate a new board and place the given pieces (For loading saved game easily)
-    public static Board loadBoard(ArrayList<Piece> pieces) {
-        return new Board(pieces);
+    public void loadBoard(ArrayList<Piece> pieces) {
+        board = new Board(pieces);
     }
 
-    public static void insertPieces(Board board, ArrayList<Piece> whitePieces, ArrayList<Piece> blackPieces) {
+    public void insertPieces(ArrayList<Piece> whitePieces, ArrayList<Piece> blackPieces) {
         //Place the white pieces on the board
         for (int i = 0; i < whitePieces.size(); i++) {
-            if (!whitePieces.get(i).isCaptured) {
+            if (!whitePieces.get(i).getIsCaptured()) {
                 board.placePiece(whitePieces.get(i), i);
-                PieceController.move(whitePieces.get(i), i);
             }
         }
 
         //Place the black pieces on the board
         int pieceCounter = 0;
         for (int i = board.totalSquares; i > board.totalSquares - blackPieces.size(); i--) {
-            if (!blackPieces.get(pieceCounter).isCaptured) {
+            if (!blackPieces.get(pieceCounter).getIsCaptured()) {
                 board.placePiece(blackPieces.get(pieceCounter), i);
-                PieceController.move(blackPieces.get(pieceCounter), i);
                 pieceCounter++;
             }
         }
     }
 
-    public static void movePiece(Board board, int originSquare, int targetSquare) {
-        PieceController.move(board.getSquare(originSquare).getPiece(), targetSquare);
-        board.placePiece(board.getSquare(originSquare).getPiece(), targetSquare);
-        board.removePiece(originSquare);
+    public void selectSqr(int sqrNumber) {
+//      Set all the squares to it's initial states
+        clearBoardSelections();
+
+//      Select the square and highlight the piece trajectory on the board
+        Square square = board.getBoardMap().get(sqrNumber);
+        if (square.getPiece() != null) {
+            board.setSelectedSquare(sqrNumber);
+            board.defineTrajectory(square);
+        }
     }
 
-    public static void twistPieces(Board board) {
+    public void movePiece(int originSquare, int targetSquare) {
+        board.movePiece(originSquare, targetSquare);
+        clearBoardSelections();
+    }
+
+    public void twistPieces() {
         Piece whitePlus = null;
         Piece whiteTime = null;
         Piece blackPlus = null;
@@ -76,24 +91,30 @@ public class BoardController {
         }
 
         //Switch the pieces
-        if ((whitePlus != null) && (whiteTime != null)) {
+        if ((whitePlus != null) && (whiteTime != null)) { //Switch for White Pieces
             board.placePiece(whitePlus, whiteTime.getPosSquare());
             board.placePiece(whiteTime, whitePlus.getPosSquare());
             PieceController.switchPiece(whitePlus, whiteTime);
         }
 
-        if ((blackPlus != null) && (blackTime != null)) {
+        if ((blackPlus != null) && (blackTime != null)) { //Switch for Black pieces
             board.placePiece(blackPlus, blackTime.getPosSquare());
             board.placePiece(blackTime, blackPlus.getPosSquare());
             PieceController.switchPiece(blackPlus, blackTime);
         }
     }
 
-    public static void attack(Board board, int originSqrNumber, int targetSqrNumber) {
-        Piece attacker = board.getBoardMap().get(originSqrNumber).getPiece();
-        Piece victim = board.getBoardMap().get(targetSqrNumber).getPiece();
-        board.removePiece(targetSqrNumber);
-        movePiece(board, originSqrNumber, targetSqrNumber);
-        PieceController.capturePiece(attacker, victim);
+    private void clearBoardSelections() {
+        board.clearMovables();
+        board.clearSelectedSquare();
+        board.clearUnderAttacks();
+    }
+
+    public static void setSquareMovable(Square square) {
+        board.setSquareMovable(square.number);
+    }
+
+    public static void setSquareUnderAttack(Square square) {
+        board.setSquareUnderAttack(square);
     }
 }
