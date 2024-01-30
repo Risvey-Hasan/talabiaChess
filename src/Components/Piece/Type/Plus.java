@@ -3,10 +3,12 @@ package Components.Piece.Type;
 import Components.Board.Square;
 import Components.Colors;
 import Components.Piece.Piece;
-
 import java.util.Map;
-
 import static Components.Piece.staticMethod.*;
+
+/**
+ * @author BEEN AFEEF HAMED
+ */
 
 public class Plus extends Piece {
 
@@ -47,7 +49,7 @@ public class Plus extends Piece {
         while (isValidSquare(newX, newY)) {
             int newSquareNumber = calculateSquareNumber(newX, newY);
 
-            boolean continueSearch = decideSqrSelection(boardMap.get(this.getPosSquare()), boardMap.get(newSquareNumber));
+            boolean continueSearch = decideMovability(boardMap.get(this.getPosSquare()), boardMap.get(newSquareNumber));
             if (continueSearch) {
                 newX += xDirection;
                 newY += yDirection;

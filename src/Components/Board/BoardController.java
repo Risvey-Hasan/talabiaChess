@@ -1,120 +1,151 @@
 package Components.Board;
 
-import Components.Colors;
+import Components.FileIO;
+import Components.Game.Player;
 import Components.Piece.Piece;
 import Components.Piece.PieceController;
-
+import Components.base.Controller;
+import javafx.event.EventHandler;
+import javafx.scene.input.MouseEvent;
 import java.util.ArrayList;
-import java.util.Map;
 
-public class BoardController {
 
-    static Board board;
+/**
+ * @author KAWSAR
+ * the main board controller for the whole game
+ */
 
+public class BoardController extends Controller<BoardModel, BoardView> {
+    private static BoardController instance;
+    private Player player1;
+    private Player player2;
     public BoardController() {
-        board = null;
+        super(new BoardModel(), new BoardView());
+        instance = this;
+    }
+    public void setModel(){
+        this.view.setModel(this.model);
     }
 
-    //Generate a new board without placing any pieces on it
-    public void generateNewBoard() {
-        board = new Board();
-    }
-    public void generateNewBoard(ArrayList<Piece> pieces){
-        board = new Board(pieces);
+    public BoardView getView(){
+        return this.view;
     }
 
-    public Board getBoard() {
-        return board;
+
+    public BoardModel getBoard() {
+        return model;
     }
 
-    //Generate a new board and place the given pieces (For loading saved game easily)
-    public void loadBoard(ArrayList<Piece> pieces) {
-        board = new Board(pieces);
+    public static BoardController getInstance(){
+        return instance;
     }
 
-    public void insertPieces(ArrayList<Piece> whitePieces, ArrayList<Piece> blackPieces) {
+    //Include the action event for each piece and insert them on the board
+    public void insertPlayers(Player player1, Player player2) {
+        //Set the players on the board first
+        model.setPlayers(player1, player2);
+        this.player1 = player1;
+        this.player2 = player2;
         //Place the white pieces on the board
+        ArrayList<Piece> whitePieces = player1.getAllPieces();
         for (int i = 0; i < whitePieces.size(); i++) {
-            if (!whitePieces.get(i).getIsCaptured()) {
-                board.placePiece(whitePieces.get(i), i);
+            Piece whitePiece = whitePieces.get(i);
+            EventHandler<MouseEvent> pieceAction = pieceClickedEventHandler(whitePiece);
+            if (!whitePiece.getIsCaptured()) {
+                PieceController.setOnAction(whitePiece, pieceAction);
+                model.placePiece(whitePiece, i);
             }
         }
 
         //Place the black pieces on the board
+        ArrayList<Piece> blackPieces = player2.getAllPieces();
         int pieceCounter = 0;
-        for (int i = board.totalSquares; i > board.totalSquares - blackPieces.size(); i--) {
+        for (int i = model.totalSquares; i > model.totalSquares - blackPieces.size(); i--) {
+            Piece blackPiece = blackPieces.get(pieceCounter);
+            EventHandler<MouseEvent> pieceAction = pieceClickedEventHandler(blackPiece);
             if (!blackPieces.get(pieceCounter).getIsCaptured()) {
-                board.placePiece(blackPieces.get(pieceCounter), i);
+                PieceController.setOnAction(blackPiece, pieceAction);
+                model.placePiece(blackPieces.get(pieceCounter), i);
                 pieceCounter++;
             }
         }
+        this.view.update();
+        if(player1.turn)
+            this.getView().rotate();
     }
 
-    public void selectSqr(int sqrNumber) {
-//      Set all the squares to it's initial states
-        clearBoardSelections();
-
-//      Select the square and highlight the piece trajectory on the board
-        Square square = board.getBoardMap().get(sqrNumber);
-        if (square.getPiece() != null) {
-            board.setSelectedSquare(sqrNumber);
-            board.defineTrajectory(square);
-        }
+    public void saveGame(){
+        FileIO.savePlayers(player1, player2);
     }
 
-    public void movePiece(int originSquare, int targetSquare) {
-        board.movePiece(originSquare, targetSquare);
-        clearBoardSelections();
-    }
+    public void loadGame(Player player1, Player player2){
+        model.setPlayers(player1, player2);
+        this.player1 = player1;
+        this.player2 = player2;
 
-    public void twistPieces() {
-        Piece whitePlus = null;
-        Piece whiteTime = null;
-        Piece blackPlus = null;
-        Piece blackTime = null;
-
-        //Store the target pieces to switch
-        for (Map.Entry<Integer, Square> entry : board.getBoardMap().entrySet()) {
-            Piece piece = entry.getValue().getPiece();
-            if ((piece.getColor() == Colors.COLOR1) && (piece.getName().equalsIgnoreCase("plus"))) {
-                whitePlus = piece;
-            }
-            if ((piece.getColor() == Colors.COLOR1) && (piece.getName().equalsIgnoreCase("time"))) {
-                whiteTime = piece;
-            }
-            if ((piece.getColor() == Colors.COLOR2) && (piece.getName().equalsIgnoreCase("plus"))) {
-                blackPlus = piece;
-            }
-            if ((piece.getColor() == Colors.COLOR2) && (piece.getName().equalsIgnoreCase("time"))) {
-                blackTime = piece;
+        ArrayList<Piece> whitePieces = player1.getAllPieces();
+        for (Piece whitePiece : whitePieces) {
+            EventHandler<MouseEvent> pieceAction = pieceClickedEventHandler(whitePiece);
+            if (!whitePiece.getIsCaptured()) {
+                PieceController.setOnAction(whitePiece, pieceAction);
+                model.placePiece(whitePiece);
             }
         }
 
-        //Switch the pieces
-        if ((whitePlus != null) && (whiteTime != null)) { //Switch for White Pieces
-            board.placePiece(whitePlus, whiteTime.getPosSquare());
-            board.placePiece(whiteTime, whitePlus.getPosSquare());
-            PieceController.switchPiece(whitePlus, whiteTime);
+        ArrayList<Piece> blackPieces = player2.getAllPieces();
+        for (Piece blackPiece : blackPieces) {
+            EventHandler<MouseEvent> pieceAction = pieceClickedEventHandler(blackPiece);
+            if (!blackPiece.getIsCaptured()) {
+                PieceController.setOnAction(blackPiece, pieceAction);
+                model.placePiece(blackPiece);
+            }
         }
-
-        if ((blackPlus != null) && (blackTime != null)) { //Switch for Black pieces
-            board.placePiece(blackPlus, blackTime.getPosSquare());
-            board.placePiece(blackTime, blackPlus.getPosSquare());
-            PieceController.switchPiece(blackPlus, blackTime);
-        }
+        this.view.update();
+        if(player1.turn)
+            this.getView().rotate();
     }
 
-    private void clearBoardSelections() {
-        board.clearMovables();
-        board.clearSelectedSquare();
-        board.clearUnderAttacks();
+    private void select(Piece piece){
+        if(player1.turn && piece.getColor().equals(player1.getColor()))
+            model.selectPiece(piece.getPosSquare());
+        if(player2.turn && piece.getColor().equals(player2.getColor()))
+            model.selectPiece(piece.getPosSquare());
+        view.update();
     }
 
-    public static void setSquareMovable(Square square) {
-        board.setSquareMovable(square.number);
+    public static void updateLegalMoves(Square square){
+        instance.model.addLegalMoves(square);
     }
 
-    public static void setSquareUnderAttack(Square square) {
-        board.setSquareUnderAttack(square);
+    public void clearSelections(){
+        model.clearMovables();
+        model.clearSelectedSquare();
+        view.update();
     }
+
+    public void moveTo(int sqrNumber){
+        model.movePiece(sqrNumber);
+        view.rotate();
+        clearSelections();
+
+        //Check for winner
+        if(player1.winner)
+            view.showWinner(player1.getName());
+        if(player2.winner)
+            view.showWinner(player2.getName());
+    }
+
+    //Board events
+    private EventHandler<MouseEvent> pieceClickedEventHandler(Piece piece) {
+        return event -> {
+            // Handle the click event here
+            if (piece.isUnderAttack()) {
+                moveTo(piece.getPosSquare());
+            } else {
+                clearSelections();
+                select(piece);
+            }
+        };
+    }
+
 }

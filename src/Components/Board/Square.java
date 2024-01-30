@@ -1,39 +1,45 @@
 package Components.Board;
-
 import Components.Piece.Piece;
-
 import static Components.Piece.staticMethod.calculatePosX;
 import static Components.Piece.staticMethod.calculatePosY;
 
+/**
+ * @author ABDURRAHMAN
+ * Each of the board squares are represented trough the square and the square carries the pieces
+ */
 public class Square {
+    final int number;
+    final int posX;
+    final int posY;
+    private SquareView view;
     private Piece piece = null;
-    int number;
-    int posX;
-    int posY;
     private boolean underAttack = false;
     private boolean movable = false;
-    private boolean selected = false;
+    private boolean selected = true;
 
     protected Square(int sqrNumber) {
         this.number = sqrNumber;
         this.posX = calculatePosX(sqrNumber);
         this.posY = calculatePosY(sqrNumber);
+        this.view = new SquareView(this);
     }
 
     public Piece getPiece() {
         return piece;
     }
 
+    public void setPiece(Piece piece) {
+        this.piece = piece;
+    }
+
     public void select() {
         this.selected = true;
+        this.movable = true;
     }
 
     public void deselect() {
         this.selected = false;
-    }
-
-    public void setPiece(Piece piece) {
-        this.piece = piece;
+        this.movable = false;
     }
 
     boolean getUnderAttack() {
@@ -42,22 +48,32 @@ public class Square {
 
     public void setUnderAttack(boolean value) {
         this.underAttack = value;
+        this.select();
+        piece.setUnderAttack(value);
+        BoardController.updateLegalMoves(this);
     }
 
     boolean getMovable() {
         return this.movable;
     }
 
-    boolean getIsSelected() {
-        return this.selected;
-    }
-
     public void setMovable(boolean value) {
         this.movable = value;
     }
 
+    boolean getIsSelected() {
+        return this.selected;
+    }
+
     public void removePiece() {
         this.piece = null;
+    }
+    public void updateView(){
+        this.view.update();
+    }
+
+    public SquareView getView(){
+        return this.view;
     }
 
     public String toString() {

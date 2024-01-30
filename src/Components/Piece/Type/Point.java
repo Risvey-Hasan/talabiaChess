@@ -4,19 +4,25 @@ import Components.Board.Square;
 import Components.BoardDimension;
 import Components.Colors;
 import Components.Piece.Piece;
-
+import javafx.scene.image.Image;
+import java.io.File;
 import java.util.Map;
 
-import static Components.Piece.staticMethod.decideSqrSelection;
+import static Components.Piece.staticMethod.decideMovability;
 
+/**
+ * @author KAWSAR
+ */
 public class Point extends Piece {
     private int direction = 1;
-    private boolean exploded = false;
+    private int movableSqrs = 2;
+    private final int boardWidth = BoardDimension.WIDTH.getValue();
+    private final int boardHeight = BoardDimension.HEIGHT.getValue();
 
     //Normal constructor with positional square number included
     public Point(Colors color, int positionalSquare, boolean isCaptured) {
         super("point", color, positionalSquare, isCaptured);
-        if (color == Colors.COLOR2) {
+        if (color == Colors.BLACK) {
             this.direction = -1;
         }
     }
@@ -24,7 +30,7 @@ public class Point extends Piece {
     //Overloaded constructor positional square number excluded
     public Point(Colors color, boolean isCaptured) {
         super("point", color, isCaptured);
-        if (color == Colors.COLOR2) {
+        if (color == Colors.BLACK) {
             this.direction = -1;
         }
     }
@@ -33,10 +39,10 @@ public class Point extends Piece {
     @Override
     public void getTrajectory(Map<Integer, Square> boardMap) {
         int currentSqr = this.getPosSquare();
-        for (int i = 0; i < 2; i++) {
-            int newSqr = currentSqr + (BoardDimension.WIDTH.getValue() * this.direction);
-            if ((newSqr <= (BoardDimension.WIDTH.getValue() * BoardDimension.HEIGHT.getValue())) && (newSqr >= 0)) {
-                boolean continueSearch = decideSqrSelection(boardMap.get(this.getPosSquare()), boardMap.get(newSqr));
+        for (int i = 0; i < movableSqrs; i++) {
+            int newSqr = currentSqr + (boardWidth * this.direction);
+            if ((newSqr <= (boardWidth * boardHeight)) && (newSqr >= 0)) {
+                boolean continueSearch = decideMovability(boardMap.get(this.getPosSquare()), boardMap.get(newSqr));
                 currentSqr = newSqr;
                 if (!continueSearch) {
                     break;
@@ -47,26 +53,32 @@ public class Point extends Piece {
 
     @Override
     public void setPosition(int positionalSquare) {
-        this.setPositionX(positionalSquare % BoardDimension.WIDTH.getValue());
-        this.setPositionY(positionalSquare / BoardDimension.WIDTH.getValue());
+        this.setPositionX(positionalSquare % boardWidth);
+        this.setPositionY(positionalSquare / boardWidth);
         this.setPosSquare(positionalSquare);
-        if ((this.getPositionY() == 0) || (this.getPositionY() == BoardDimension.HEIGHT.getValue())) {
+        if ((this.getPositionY() == 0) || (this.getPositionY() == boardHeight -1)) {
             updateStatus();
         }
+
     }
 
     void updateStatus() {
-        if ((this.direction > 0) && (this.getColor() == Colors.COLOR1) && (this.getPositionY() == BoardDimension.HEIGHT.getValue())) {
-            this.exploded = true;
-        } else if ((this.direction < 0) && (this.getColor() == Colors.COLOR2) && (this.getPositionY() == 0)) {
-            this.exploded = true;
-        } else { //Toggle direction
+        if ((this.direction > 0) && (this.getColor() == Colors.WHITE) && (this.getPositionY() == boardHeight -1)) {
+            this.direction *= -1;
+        } else if ((this.direction < 0) && (this.getColor() == Colors.BLACK) && (this.getPositionY() == 0)) {
+            this.direction *= -1;
+        } else if ((this.direction < 0) && (this.getColor() == Colors.BLACK) && (this.getPositionY() == boardHeight -1)) {
+            this.direction *= -1;
+        } else if ((this.direction < 0) && (this.getColor() == Colors.WHITE) && (this.getPositionY() == 0)) {
             this.direction *= -1;
         }
-    }
 
-    public boolean getExplosion() {
-        return this.exploded;
+        String rootDir = new File(System.getProperty("user.dir")).getPath();
+        String color = this.getColor().toString();
+        String name = this.getName();
+        String localDir = String.format("\\assets\\PieceView\\%s\\", color);
+        String imagePath =  rootDir + localDir + name + "reverse.png";
+        this.view.setImage(new Image(imagePath));
     }
 
     public String toString() {

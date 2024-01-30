@@ -1,22 +1,25 @@
 package Components.Piece;
-
 import Components.Board.Square;
 import Components.Colors;
-
 import java.io.Serializable;
 import java.util.Map;
-
 import static Components.Piece.staticMethod.calculatePosX;
 import static Components.Piece.staticMethod.calculatePosY;
+
+/**
+ * @author KAWSAR
+ * The base class for every piece
+ */
 
 public abstract class Piece implements Serializable {
     private String name;
     private Colors color;
-    protected boolean isCaptured = false;
+    protected boolean isCaptured;
     private int positionX;
     private int positionY;
     private int posSquare;
     protected boolean underAttack = false;
+    public transient PieceView view;
 
     protected Piece(String name, Colors color, boolean isCaptured) {
         this.name = name;
@@ -24,6 +27,7 @@ public abstract class Piece implements Serializable {
         this.isCaptured = isCaptured;
         this.positionX = 0;
         this.positionY = 0;
+        this.view = new PieceView(this);
     }
 
     protected Piece(String name, Colors color, int posSquare, boolean isCaptured) {
@@ -35,6 +39,9 @@ public abstract class Piece implements Serializable {
         this.posSquare = posSquare;
     }
 
+    public void generateView(){
+        this.view = new PieceView(this);
+    }
     protected void setName(String pieceName) {
         this.name = pieceName;
     }
@@ -62,10 +69,12 @@ public abstract class Piece implements Serializable {
         this.posSquare = square;
     }
 
-    protected void setUnderAttack(boolean status) {
-        this.underAttack = status;
+    public void setUnderAttack(boolean value) {
+        this.underAttack = value;
     }
-
+    public boolean isUnderAttack(){
+        return this.underAttack;
+    }
 
     //Object property getters
     protected int getPositionX() {
@@ -88,8 +97,14 @@ public abstract class Piece implements Serializable {
         return this.name;
     }
 
-    protected void capture() {
+    protected void beCaptured() {
         this.isCaptured = true;
+    }
+    /**
+     * @author KAWSAR
+    */
+    public void setCaptured (boolean value){
+        this.isCaptured = value;
     }
 
     public boolean getIsCaptured() {

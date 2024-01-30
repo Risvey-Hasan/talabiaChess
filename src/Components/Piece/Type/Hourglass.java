@@ -3,10 +3,13 @@ package Components.Piece.Type;
 import Components.Board.Square;
 import Components.Colors;
 import Components.Piece.Piece;
-
 import java.util.Map;
-
 import static Components.Piece.staticMethod.*;
+
+
+/**
+ * @author ABDURRAHMAN
+ */
 
 public class Hourglass extends Piece {
     public Hourglass(Colors color, int positionalSquare, boolean isCaptured) {
@@ -38,7 +41,7 @@ public class Hourglass extends Piece {
             // Check if the new position is within the board boundaries and there is no piece to block
             if (isValidSquare(newX, newY)) {
                 int newSquareNumber = calculateSquareNumber(newX, newY);
-                decideSqrSelection(boardMap.get(this.getPosSquare()), boardMap.get(newSquareNumber));
+                decideMovability(boardMap.get(this.getPosSquare()), boardMap.get(newSquareNumber));
             }
         }
     }

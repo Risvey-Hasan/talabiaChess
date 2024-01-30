@@ -8,6 +8,9 @@ import java.util.Map;
 
 import static Components.Piece.staticMethod.*;
 
+/**
+ * @author BARAA
+ */
 public class Time extends Piece {
 
     public Time(Colors color, int positionalSquare, boolean isCaptured) {
@@ -45,7 +48,7 @@ public class Time extends Piece {
 
             int newSquareNumber = calculateSquareNumber(currentX, currentY);
 
-            boolean continueSearch = decideSqrSelection(boardMap.get(this.getPosSquare()), boardMap.get(newSquareNumber));
+            boolean continueSearch = decideMovability(boardMap.get(this.getPosSquare()), boardMap.get(newSquareNumber));
             if (continueSearch) {
                 currentX += xDirection;
                 currentY += yDirection;

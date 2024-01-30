@@ -2,9 +2,13 @@ package Components;
 
 import java.io.Serializable;
 
+/**
+ * @author KAWSAR
+ * Color entity for player and the pieces
+ */
 public enum Colors implements Serializable {
-    COLOR1("WHITE"),
-    COLOR2("BLACK");
+    WHITE("WHITE"),
+    BLACK("BLACK");
     final String color;
 
     Colors(String color) {

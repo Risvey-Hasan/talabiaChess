@@ -8,6 +8,10 @@ import java.util.Map;
 
 import static Components.Piece.staticMethod.*;
 
+/**
+ * @author BEEN AFEEF ABDULLAH
+ */
+
 public class Sun extends Piece {
 
     public Sun(Colors color, int positionalSquare, boolean isCaptured) {
@@ -38,10 +42,7 @@ public class Sun extends Piece {
             // Check if the new position is within the board boundaries
             if (isValidSquare(newX, newY)) {
                 int newSquareNumber = calculateSquareNumber(newX, newY);
-                boolean continueSearch = decideSqrSelection(boardMap.get(this.getPosSquare()), boardMap.get(newSquareNumber));
-                if (!continueSearch) {
-                    break;
-                }
+                decideMovability(boardMap.get(this.getPosSquare()), boardMap.get(newSquareNumber));
             }
         }
     }

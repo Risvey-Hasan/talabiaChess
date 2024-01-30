@@ -4,6 +4,9 @@ import Components.Colors;
 import Components.Piece.Type.*;
 import java.util.ArrayList;
 
+/**
+ * @author ABDURRAHMAN
+ */
 
 public class PieceFactory {
 
