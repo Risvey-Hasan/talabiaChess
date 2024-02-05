@@ -100,9 +100,6 @@ public abstract class Piece implements Serializable {
     protected void beCaptured() {
         this.isCaptured = true;
     }
-    /**
-     * @author KAWSAR
-    */
     public void setCaptured (boolean value){
         this.isCaptured = value;
     }

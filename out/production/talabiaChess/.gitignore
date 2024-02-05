@@ -1,0 +1,8 @@
+test.java
+*.class
+*.pdf
+.idea/
+*.ser
+*txt
+*.iml
+Assignment.ser

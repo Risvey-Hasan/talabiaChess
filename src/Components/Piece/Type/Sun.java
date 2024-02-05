@@ -18,6 +18,7 @@ public class Sun extends Piece {
         super("sun", color, positionalSquare, isCaptured);
     }
 
+    //Overloaded constructor
     public Sun(Colors color, boolean isCaptured) {
         super("sun", color, isCaptured);
     }

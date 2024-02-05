@@ -5,7 +5,7 @@ import static Components.Piece.staticMethod.calculatePosY;
 
 /**
  * @author ABDURRAHMAN
- * Each of the board squares are represented trough the square and the square carries the pieces
+ * Each of the board squares are represented through the square and the square carries the pieces
  */
 public class Square {
     final int number;
@@ -15,7 +15,7 @@ public class Square {
     private Piece piece = null;
     private boolean underAttack = false;
     private boolean movable = false;
-    private boolean selected = true;
+    private boolean selected = false;
 
     protected Square(int sqrNumber) {
         this.number = sqrNumber;

@@ -62,7 +62,11 @@ public class Game extends Application {
         boardController.setModel();
         boardController.insertPlayers(kawsar, abdullah);
         boardController.loadGame(kawsar, abdullah);
+
         boardView = boardController.getView();
+
+        boardView.getBoardView().prefHeightProperty().bind(root.heightProperty());
+        boardView.getBoardView().prefWidthProperty().bind(root.widthProperty());
 
         root.setRoot(boardView.getBoardView());
         boardController.getView().rotate();

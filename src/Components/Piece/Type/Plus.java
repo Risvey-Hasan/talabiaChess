@@ -16,6 +16,7 @@ public class Plus extends Piece {
         super("plus", color, positionalSquare, isCaptured);
     }
 
+    //Overloaded constructor
     public Plus(Colors color, boolean isCaptured) {
         super("plus", color, isCaptured);
     }

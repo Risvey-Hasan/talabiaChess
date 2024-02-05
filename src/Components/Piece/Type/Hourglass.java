@@ -16,6 +16,7 @@ public class Hourglass extends Piece {
         super("hg", color, positionalSquare, isCaptured);
     }
 
+    //Overloaded constructor
     public Hourglass(Colors color, boolean isCaptured) {
         super("hg", color, isCaptured);
     }
@@ -26,7 +27,7 @@ public class Hourglass extends Piece {
         int currentX = this.getPositionX();
         int currentY = this.getPositionY();
 
-        // Knight moves in an L-shape: 2 squares in one direction and 1 square in another direction
+        // Hourglass moves in an L-shape: 2 squares in one direction and 1 square in another direction
         int[][] knightMoves = {
                 {-2, -1}, {-2, 1},
                 {-1, -2}, {-1, 2},
